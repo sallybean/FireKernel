@@ -1,0 +1,5 @@
+before: True
+Package com.amazon.firetv.youtube new state: enabled
+youtube disabled? False  enabled? True
+disabled_count= 41
+focus: mCurrentFocus=Window{234c6a0 u0 com.amazon.tv.launcher/com.amazon.tv.launcher.ui.HomeActivity_vNext}

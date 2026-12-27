@@ -1,0 +1,426 @@
+From 3f35ef3a11084607a1d4c833361e92d5c6dd9425 Mon Sep 17 00:00:00 2001
+From: local <local@localhost>
+Date: Sat, 26 Dec 2026 12:42:07 -0500
+Subject: [PATCH 1/2] local: Fire OS 6 (API 25) compat, Shelf IO compat, UI
+ glass/motion tuning
+
+---
+ app/build.gradle.kts                          | 11 ++--
+ app/src/main/java/com/altvos/Shelf.java       | 12 +++-
+ .../ic_launcher.xml                           |  0
+ .../ic_launcher_round.xml                     |  0
+ src/compat.rs                                 | 61 +++++++++++++++++++
+ src/lib.rs                                    |  3 +
+ ui/controls.slint                             |  2 +-
+ ui/dock-es2.frag                              |  8 +--
+ ui/launcher.slint                             | 41 ++++---------
+ ui/liquid-glass.glsl                          |  8 +--
+ ui/panel-es2.frag                             |  4 +-
+ ui/settings.slint                             |  6 +-
+ 12 files changed, 107 insertions(+), 49 deletions(-)
+ rename app/src/main/res/{mipmap-anydpi => mipmap-anydpi-v26}/ic_launcher.xml (100%)
+ rename app/src/main/res/{mipmap-anydpi => mipmap-anydpi-v26}/ic_launcher_round.xml (100%)
+ create mode 100644 src/compat.rs
+
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+index ea12f87..376a00a 100644
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -9,7 +9,10 @@ dependencies {
+ 
+ val allApks = providers.gradleProperty("allApks").orNull == "true"
+ val androidAbis = if (!allApks) listOf("armeabi-v7a") else listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+-val minimumAndroidApi = 26
++val minimumAndroidApi = 25
++// skia-bindings 0.90 compiles Skia and its C++ bindings against API 26 (libc++ uses
++// strtof_l/strtod_l, introduced in API 26). The manifest still declares minSdk 25.
++val nativeApiLevel = 26
+ val compileAndroidApi = 35
+ val androidNdkVersion = "27.3.13750724"
+ val rustLibraries = layout.buildDirectory.dir("generated/rustJniLibs/$allApks")
+@@ -23,7 +26,7 @@ android {
+         applicationId = "com.altvos"
+         minSdk = minimumAndroidApi
+         targetSdk = 35
+-        versionCode = 6
++        versionCode = 7
+         versionName = "0.5.0"
+     }
+ 
+@@ -54,7 +57,7 @@ val buildRust by tasks.registering(Exec::class) {
+     workingDir = rootProject.projectDir
+     inputs.files(rootProject.files("Cargo.toml", "Cargo.lock", "build.rs", "src", "ui", "vendor/i-slint-backend-android-activity", "vendor/i-slint-renderer-skia"))
+     inputs.property("abis", androidAbis)
+-    inputs.property("api", minimumAndroidApi)
++    inputs.property("api", nativeApiLevel)
+     inputs.property("compileApi", compileAndroidApi)
+     inputs.property("ndk", androidNdkVersion)
+     outputs.dir(rustLibraries)
+@@ -71,7 +74,7 @@ val buildRust by tasks.registering(Exec::class) {
+ 
+     val targets = androidAbis.flatMap { listOf("-t", it) }
+     commandLine(
+-        listOf("cargo", "ndk", "--platform", minimumAndroidApi.toString()) + targets +
++        listOf("cargo", "ndk", "--platform", nativeApiLevel.toString()) + targets +
+             listOf("-o", rustLibraries.get().asFile.absolutePath, "build", "--release", "--locked")
+     )
+ }
+diff --git a/app/src/main/java/com/altvos/Shelf.java b/app/src/main/java/com/altvos/Shelf.java
+index 2b55801..ff0c0ad 100644
+--- a/app/src/main/java/com/altvos/Shelf.java
++++ b/app/src/main/java/com/altvos/Shelf.java
+@@ -3,6 +3,7 @@ package com.altvos;
+ import android.content.ComponentName;
+ import android.util.AtomicFile;
+ import java.io.File;
++import java.io.FileInputStream;
+ import java.io.FileOutputStream;
+ import java.io.DataInputStream;
+ import java.io.DataOutputStream;
+@@ -412,7 +413,13 @@ final class Shelf {
+     private byte[] cached(String path) {
+         File f = disk(path);
+         if (!f.isFile() || f.length()>2097152 || System.currentTimeMillis()-f.lastModified()>MAX_AGE) return null;
+-        try { return java.nio.file.Files.readAllBytes(f.toPath()); }
++        try {
++            int length = (int) f.length();
++            byte[] data = new byte[length];
++            DataInputStream in = new DataInputStream(new FileInputStream(f));
++            try { in.readFully(data); } finally { in.close(); }
++            return data;
++        }
+         catch (IOException missing) { return null; }
+     }
+ 
+@@ -423,7 +430,8 @@ final class Shelf {
+     private void storeFile(String path, byte[] bytes) {
+         File f = disk(path);
+         try {
+-            java.nio.file.Files.write(f.toPath(),bytes);
++            FileOutputStream out = new FileOutputStream(f);
++            try { out.write(bytes); } finally { out.close(); }
+             File[] files = directory.listFiles((dir,name) -> name.endsWith(".art"));
+             if (files == null) return;
+             Arrays.sort(files,java.util.Comparator.comparingLong(File::lastModified).reversed());
+diff --git a/app/src/main/res/mipmap-anydpi/ic_launcher.xml b/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+similarity index 100%
+rename from app/src/main/res/mipmap-anydpi/ic_launcher.xml
+rename to app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+diff --git a/app/src/main/res/mipmap-anydpi/ic_launcher_round.xml b/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+similarity index 100%
+rename from app/src/main/res/mipmap-anydpi/ic_launcher_round.xml
+rename to app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+diff --git a/src/compat.rs b/src/compat.rs
+new file mode 100644
+index 0000000..12e9d35
+--- /dev/null
++++ b/src/compat.rs
+@@ -0,0 +1,61 @@
++//! Bionic shims for libc symbols that only exist from API 26+ / API 28+.
++//!
++//! The Rust and Skia native code is compiled against API 26 stubs (Skia needs
++//! libc++ symbols introduced in 26), but the app runs on Android 7.1 (API 25).
++//! `mallopt` (API 26) and `getrandom` (API 28) are the only two unresolved libc
++//! symbols on API 25, so they are provided here and resolved inside libaltvos.so.
++
++use std::ffi::{c_int, c_uint, c_void};
++
++/// `mallopt` is API 26+. Bionic's own implementation is effectively a no-op on
++/// API 26 for the options Rust/Skia pass (allocation trimming hints), so report
++/// success and do nothing.
++#[unsafe(no_mangle)]
++pub extern "C" fn mallopt(_param: c_int, _value: c_int) -> c_int {
++    1
++}
++
++/// `getrandom` is API 28+. Use the raw syscall (available since Linux 3.17;
++/// this device runs 4.4) and fall back to /dev/urandom if the kernel refuses.
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn getrandom(buf: *mut c_void, buflen: usize, flags: c_uint) -> isize {
++    let n = unsafe { libc::syscall(libc::SYS_getrandom, buf, buflen, flags) };
++    if n >= 0 {
++        return n as isize;
++    }
++    let err = unsafe { *libc::__errno() };
++    if err != libc::ENOSYS {
++        return -1;
++    }
++    unsafe { urandom_fallback(buf, buflen) }
++}
++
++unsafe fn urandom_fallback(buf: *mut c_void, buflen: usize) -> isize {
++    let fd = unsafe { libc::open(c"/dev/urandom".as_ptr(), libc::O_RDONLY | libc::O_CLOEXEC) };
++    if fd < 0 {
++        return -1;
++    }
++    let mut done = 0usize;
++    while done < buflen {
++        let r = unsafe {
++            libc::read(
++                fd,
++                (buf as *mut u8).add(done) as *mut c_void,
++                buflen - done,
++            )
++        };
++        if r < 0 {
++            if unsafe { *libc::__errno() } == libc::EINTR {
++                continue;
++            }
++            unsafe { libc::close(fd) };
++            return -1;
++        }
++        if r == 0 {
++            break;
++        }
++        done += r as usize;
++    }
++    unsafe { libc::close(fd) };
++    done as isize
++}
+diff --git a/src/lib.rs b/src/lib.rs
+index 7d55c03..bc76ee3 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -4,6 +4,9 @@ mod grid;
+ #[cfg(target_os = "android")]
+ mod android;
+ 
++#[cfg(target_os = "android")]
++mod compat;
++
+ #[cfg(test)]
+ mod corners;
+ 
+diff --git a/ui/controls.slint b/ui/controls.slint
+index 50a5096..2bfd66b 100644
+--- a/ui/controls.slint
++++ b/ui/controls.slint
+@@ -98,7 +98,7 @@ export component Controls inherits Rectangle {
+         property <length> unit:root.u;
+         property <Lens> lens:root.lenses[i];
+         property <float> focus-level: current ? 1 : 0;
+-        animate focus-level {duration:155ms;easing:ease-out;}
++        animate focus-level {duration:185ms;easing:cubic-bezier(0.22, 1, 0.36, 1);}
+         property <float> scale: 1 + 0.098*focus-level;
+         x:root.width - unit*5.6 + unit*lens.x + (unit*lens.w - self.width)/2;
+         y:unit*lens.y + (unit*lens.h - self.height)/2;
+diff --git a/ui/dock-es2.frag b/ui/dock-es2.frag
+index 712eaa9..f101ba6 100644
+--- a/ui/dock-es2.frag
++++ b/ui/dock-es2.frag
+@@ -48,9 +48,9 @@ void main() {
+     float slope = max(0.0, 1.0-max(d,0.0)/0.145);
+     float bend = slope*slope;
+     vec2 pixel = crop.zw / axis;
+-    vec2 p = crop.xy + uv*crop.zw + normal*pixel*(0.183*bend);
++    vec2 p = crop.xy + uv*crop.zw + normal*pixel*(0.205*bend);
+     vec3 color = scene(p);
+-    color = color*0.945 + vec3(0.029,0.034,0.041);
++    color = color*0.935 + vec3(0.030,0.036,0.044);
+     if (d < 0.145) {
+         float dx = panel.y-uv.x;
+         float focus = exp2(-86.0*dx*dx)*(1.0-panel.z);
+@@ -61,8 +61,8 @@ void main() {
+         float rim = 1.0-smoothstep(0.002,0.012,d);
+         // A single highlight fades inward from the silhouette. An offset
+         // highlight or shadow forms a second outline on uniform wallpaper.
+-        color += bend*(0.042+0.039*facing+0.065*focus);
+-        color += rim*(0.13+0.28*spec+0.19*focus)*(0.8+0.2*facing);
++        color += bend*(0.050+0.044*facing+0.076*focus);
++        color += rim*(0.16+0.34*spec+0.22*focus)*(0.8+0.2*facing);
+     }
+     gl_FragColor = vec4(clamp(color,0.0,1.0),coverage*(0.68+0.32*slope));
+ }
+diff --git a/ui/launcher.slint b/ui/launcher.slint
+index 5318462..2064ca6 100644
+--- a/ui/launcher.slint
++++ b/ui/launcher.slint
+@@ -59,7 +59,7 @@ component Tile inherits Rectangle {
+     in property <bool> direct-shadow;
+     in property <float> emphasis: 1;
+     property <float> focus-weight: selected ? 1 : 0;
+-    animate focus-weight { duration: 170ms; easing: ease-out; }
++    animate focus-weight { duration: 200ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+     property <float> strength: focus-weight * emphasis;
+     property <float> shadow-alpha: 0.24 + 0.14 * strength;
+     in property <AppTile> app;
+@@ -69,7 +69,7 @@ component Tile inherits Rectangle {
+     in property <length> shift;
+     property <float> zoom: 1 + (magnification - 1) * strength;
+     property <length> displacement: shift;
+-    animate displacement { duration: 170ms; easing: ease-out; }
++    animate displacement { duration: 200ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+ 
+     in property <bool> launching;
+     in property <bool> closing;
+@@ -255,7 +255,7 @@ export component Launcher inherits Window {
+     property <bool> watching: current-story < continues;
+     // Keep both sections in one coordinate system, including the 3 → 4 boundary.
+     property <float> story-offset: max(0,current-story - 1);
+-    animate story-offset {duration:root.card<0 ? 0ms : 230ms;easing:ease-in-out;}
++    animate story-offset {duration:root.card<0 ? 0ms : 300ms;easing:cubic-bezier(0.22, 1, 0.36, 1);}
+     in-out property <int> card: -1;
+     in-out property <int> panel: -1;
+     // Keep input detached while the last focused button slides away.
+@@ -307,11 +307,11 @@ export component Launcher inherits Window {
+     out property <color> lower-tint: focused-row>0 ? retained-right :
+         show-cards && stories[current-story].image.width>0 ? stories[current-story].right
+         : root.light-theme ? #c3c7d4 : #101210;
+-    animate lower-tint { duration: 230ms; }
+-    animate tint { duration: 230ms; }
++    animate lower-tint { duration: 280ms; easing: ease-out; }
++    animate tint { duration: 280ms; easing: ease-out; }
+     out property <float> glint: 0.5 + ((mod(column,columns) - (columns - 1)*0.5) * step
+         + (column==0 ? edge-shift : column==columns - 1 ? -edge-shift : 0px)) / max(1px, dock.width);
+-    animate glint { duration: 180ms; }
++    animate glint { duration: 220ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+     in property <image> glass;
+     in property <image> es2-dock;
+     in property <image> clock-glass;
+@@ -322,7 +322,7 @@ export component Launcher inherits Window {
+     in property <bool> es2-panel-ready;
+     property <bool> panel-ready: optics-ready || es2-panel-ready;
+     out property <float> clock-focus: profile-focused ? 1 : 0;
+-    animate clock-focus {duration:155ms;easing:ease-out;}
++    animate clock-focus {duration:180ms;easing:cubic-bezier(0.22, 1, 0.36, 1);}
+     out property <float> clock-height: 0.49 + 0.05*clock-focus;
+     out property <float> clock-width: enable-clock ? max(clock-height*2.62,measure.preferred-width/100px*clock-height + clock-height*1.56) : clock-height;
+     measure := Text { visible:false;text:root.clock;font-size:43px;font-weight:500; }
+@@ -349,7 +349,7 @@ export component Launcher inherits Window {
+     out property <float> dock-width: dock.width / max(1px, root.width);
+     out property <float> dock-height: dock.height / max(1px, root.height);
+     out property <float> dimming: focused-row > 0 ? 1 : 0;
+-    animate dimming { duration: 240ms; }
++    animate dimming { duration: 280ms; easing: ease-out; }
+     // Keep foreground art clear of the glass as the dock comes back down.
+     property <bool> shelf-visible: (enable-shelf || !custom-wall) && focused-row == 0 && dock.y > root.height * 0.65;
+     callback move-focus(int, int);
+@@ -525,14 +525,14 @@ export component Launcher inherits Window {
+     // The same animated value drives every Dock tile and buffer eligibility.
+     // At zero, even a mid-navigation reversal leaves no focus transform.
+     property <float> dock-emphasis: card<0 ? 1 : 0;
+-    animate dock-emphasis { duration: 170ms; easing: ease-out; }
++    animate dock-emphasis { duration: 200ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+     property <bool> dock-active: focused-index>=0 && focused-index<columns && !profile-focused;
+     out property <int> focused-row: floor(max(0, focused-index) / columns);
+     property <length> pitch: (focused-row == 0 ? 230 : 260) * design-pixel;
+     // Keep the first four rows in place until the selection needs space for its label.
+     property <length> grid-top: focused-row == 0 ? self.height - 256 * design-pixel
+         : (100 - 260 * max(0, focused-row - 2)) * design-pixel;
+-    animate grid-top, pitch { duration: 270ms; easing: ease-out; }
++    animate grid-top, pitch { duration: 300ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+     property <length> text-unit: unit;
+ 
+     in property <int> setup-page: -1;
+@@ -760,23 +760,6 @@ export component Launcher inherits Window {
+         opacity:root.fading ? 0 : 1;
+         animate opacity {duration:160ms;easing:ease-out;}
+     }
+-    if !root.gear && root.shelf-visible && root.hero < root.applications.length && root.stories.length==0 && !root.pending && root.applications[root.hero].icon.width>0: Image {
+-        source: root.applications[root.hero].icon;
+-        width: root.unit*5.2*root.expansion;
+-        height: root.unit*4.8*root.expansion;
+-        x: (root.width - self.width)/2;
+-        y: root.height*0.37 - self.height/2;
+-        image-fit: contain;
+-        opacity: root.fading ? 0.1 : 1;
+-        animate opacity {duration: root.fading ? 0ms : 190ms;}
+-    }
+-    if !root.gear && root.shelf-visible && root.hero<root.applications.length && root.stories.length==0 && !root.pending && root.applications[root.hero].icon.width==0: Text {
+-        text:root.applications[root.hero].title;
+-        y:root.height*0.33;
+-        width:root.width;
+-        color:root.light-home ? #22232c : white;font-size:root.unit*0.60;
+-        horizontal-alignment:center;
+-    }
+     if root.offer-listings && root.shelf-visible && !root.profile-focused && !root.moving && !root.modal && root.panel<0: Text {
+         text:root.copy-listings-hint;
+         horizontal-alignment:center;
+@@ -810,9 +793,9 @@ export component Launcher inherits Window {
+             for item[i] in root.stories: slot := Rectangle {
+                 property <bool> chosen: root.card==i;
+                 property <float> zoom: chosen ? 1.035 : 1;
+-                animate zoom {duration:160ms;easing:ease-out;}
++                animate zoom {duration:190ms;easing:cubic-bezier(0.22, 1, 0.36, 1);}
+                 property <float> fade: item.continuation==root.watching ? 1 : root.card<0 ? 0 : 0.53;
+-                animate fade {duration:180ms;easing:ease-out;}
++                animate fade {duration:200ms;easing:ease-out;}
+                 property <float> raster: chosen ? 1.035 : 1;
+                 width:root.unit*6.92; height:self.width*0.5625;
+                 x:(i - root.story-offset)*root.unit*7.40;
+diff --git a/ui/liquid-glass.glsl b/ui/liquid-glass.glsl
+index cc0bd82..0ab4344 100644
+--- a/ui/liquid-glass.glsl
++++ b/ui/liquid-glass.glsl
+@@ -5,20 +5,20 @@ float glassSlope(float d) {
+ }
+ 
+ float glassOffset(float slope) {
+-    return .183 * (slope * slope);
++    return .205 * (slope * slope);
+ }
+ 
+ vec4 liquidGlass(vec3 sampleColor, vec2 normal, float d, float slope,
+                  float coverage, float dx, float top, float strength) {
+-    vec3 glass = sampleColor*.945 + vec3(.029,.034,.041);
++    vec3 glass = sampleColor*.935 + vec3(.030,.036,.044);
+     if (slope > 0.) {
+         float focus = exp2(-86.*dx*dx)*strength;
+         vec2 light = normalize(vec2(dx+.20,.48+.22*top));
+         float facing = dot(normal,light);
+         float spec = facing*facing;
+         float rim = 1.-smoothstep(.002,.012,d);
+-        glass += slope*slope*(.042+.039*facing+.065*focus);
+-        glass += rim*(.13+.28*spec*spec+.19*focus)*(.8+.2*facing);
++        glass += slope*slope*(.050+.044*facing+.076*focus);
++        glass += rim*(.16+.34*spec*spec+.22*focus)*(.8+.2*facing);
+     }
+     return vec4(clamp(glass,0.,1.), coverage*(.68+.32*slope));
+ }
+diff --git a/ui/panel-es2.frag b/ui/panel-es2.frag
+index 4ab24f5..c25328f 100644
+--- a/ui/panel-es2.frag
++++ b/ui/panel-es2.frag
+@@ -52,8 +52,8 @@ void main() {
+         float facing = dot(inward, lightDir);
+         float spec = facing * facing;
+         float rim = 1.0 - smoothstep(0.002, 0.015, distanceRatio);
+-        glass += bend * (0.046 + 0.040 * facing + 0.062 * focusGlow);
+-        glass += rim * (0.16 + 0.30 * spec * spec + 0.18 * focusGlow) * (0.80 + 0.20 * facing);
++        glass += bend * (0.052 + 0.046 * facing + 0.072 * focusGlow);
++        glass += rim * (0.18 + 0.34 * spec * spec + 0.21 * focusGlow) * (0.80 + 0.20 * facing);
+     }
+     gl_FragColor = vec4(clamp(glass, 0.0, 1.0), coverage * (0.76 + 0.24 * slope));
+ }
+diff --git a/ui/settings.slint b/ui/settings.slint
+index 1c2ee11..075eaea 100644
+--- a/ui/settings.slint
++++ b/ui/settings.slint
+@@ -20,13 +20,13 @@ component SettingsList inherits Rectangle {
+     // Scroll the list as a unit. Focus only changes the background inside a fixed row.
+     out property <length> pitch:root.u*(root.interval ? 0.665 : 0.642);
+     out property <length> scroll-offset:first * pitch;
+-    animate scroll-offset {duration:140ms;easing:ease-out;}
++    animate scroll-offset {duration:190ms;easing:cubic-bezier(0.22, 1, 0.36, 1);}
+     for row[i] in root.rows: row-box := Rectangle {
+         property <bool> is-header: row.action == "header";
+         property <bool> actionable: !self.is-header && row.action != "";
+         property <bool> current: !self.is-header && root.show-focus && i == root.selected;
+         property <float> press-level: self.current && self.actionable && root.pressed ? 1 : 0;
+-        animate press-level {duration:70ms;easing:ease-out;}
++        animate press-level {duration:105ms;easing:cubic-bezier(0.22, 1, 0.36, 1);}
+         property <bool> checked:(root.interval || root.section=="language") && row.value=="✓";
+         width:root.u*6.50; height:root.u*0.535;
+         x:(parent.width - self.width)/2;
+@@ -37,7 +37,7 @@ component SettingsList inherits Rectangle {
+         property <float> bot-fade: clamp((parent.height - self.y - self.height * 0.30) / (root.u * 0.52), 0, 1);
+         property <float> alpha: clamp(root.fade * min(self.top-fade, self.bot-fade), 0, 1);
+         property <float> focus-level: self.current ? 1 : 0;
+-        animate focus-level {duration:110ms;easing:ease-out;}
++        animate focus-level {duration:165ms;easing:cubic-bezier(0.22, 1, 0.36, 1);}
+         // A simultaneous text/background fade passes through zero contrast in dark mode.
+         property <bool> bright: root.light || focus-level > 0.18;
+         property <color> ink: (self.bright ? #15151a : #ffffff).with-alpha(self.alpha);
+-- 
+2.50.1 (Apple Git-155)
+

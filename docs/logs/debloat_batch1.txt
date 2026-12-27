@@ -1,0 +1,119 @@
+== wake
+disabled before: []
+== safe batch
+  [disabled] com.amazon.shoptv.client  Package com.amazon.shoptv.client new state: disabled-user
+  [disabled] com.amznfuse.operatorredirection  Package com.amznfuse.operatorredirection new state: disabled-user
+  [disabled] com.amazon.hedwig  Package com.amazon.hedwig new state: disabled-user
+  [disabled] com.amazon.tv.fw.metrics  Package com.amazon.tv.fw.metrics new state: disabled-user
+  [disabled] com.amazon.wirelessmetrics.service  Package com.amazon.wirelessmetrics.service new state: disabled-user
+  [disabled] com.amazon.dp.logger  Package com.amazon.dp.logger new state: disabled-user
+  [disabled] com.amazon.logan  Package com.amazon.logan new state: disabled-user
+  [disabled] com.amazon.ceviche  Package com.amazon.ceviche new state: disabled-user
+  [disabled] com.amazon.connectivitydiag  Package com.amazon.connectivitydiag new state: disabled-user
+  [disabled] com.amazon.wifilocker  Package com.amazon.wifilocker new state: disabled-user
+  [disabled] com.amazon.ale  Package com.amazon.ale new state: disabled-user
+  [disabled] com.amazon.katoch  Package com.amazon.katoch new state: disabled-user
+  [disabled] com.amazon.whisperjoin.wss.wifiprovisioner  Package com.amazon.whisperjoin.wss.wifiprovisioner new state: disabled-user
+  [disabled] com.amazon.tmm.tutorial  Package com.amazon.tmm.tutorial new state: disabled-user
+  [disabled] com.amazon.tv.releasenotes  Package com.amazon.tv.releasenotes new state: disabled-user
+  [disabled] com.mediatek.atci.service  Package com.mediatek.atci.service new state: disabled-user
+  [disabled] com.android.carrierconfig  Package com.android.carrierconfig new state: disabled-user
+  [disabled] com.amazon.client.metrics.api  Package com.amazon.client.metrics.api new state: disabled-user
+  [disabled] com.amazon.metrics.api  Package com.amazon.metrics.api new state: disabled-user
+  [disabled] com.amazon.kso.blackbird  Package com.amazon.kso.blackbird new state: disabled-user
+  [disabled] com.amazon.device.sale.service  Package com.amazon.device.sale.service new state: disabled-user
+  [disabled] com.amazon.ods.kindleconnect  Package com.amazon.ods.kindleconnect new state: disabled-user
+  [disabled] com.amazon.uxnotification  Package com.amazon.uxnotification new state: disabled-user
+  [disabled] com.amazon.providers.contentsupport  Package com.amazon.providers.contentsupport new state: disabled-user
+== protected probe
+  [disabled] com.amazon.client.metrics  Package com.amazon.client.metrics new state: disabled-user
+  [disabled] com.amazon.device.metrics  Package com.amazon.device.metrics new state: disabled-user
+  [disabled] com.amazon.device.logmanager  Package com.amazon.device.logmanager new state: disabled-user
+  [disabled] com.amazon.device.crashmanager  Package com.amazon.device.crashmanager new state: disabled-user
+== disabled now (28) ==
+  com.amazon.ale
+  com.amazon.ceviche
+  com.amazon.client.metrics
+  com.amazon.client.metrics.api
+  com.amazon.connectivitydiag
+  com.amazon.device.crashmanager
+  com.amazon.device.logmanager
+  com.amazon.device.metrics
+  com.amazon.device.sale.service
+  com.amazon.dp.logger
+  com.amazon.hedwig
+  com.amazon.katoch
+  com.amazon.kso.blackbird
+  com.amazon.logan
+  com.amazon.metrics.api
+  com.amazon.ods.kindleconnect
+  com.amazon.providers.contentsupport
+  com.amazon.shoptv.client
+  com.amazon.tmm.tutorial
+  com.amazon.tv.fw.metrics
+  com.amazon.tv.releasenotes
+  com.amazon.uxnotification
+  com.amazon.whisperjoin.wss.wifiprovisioner
+  com.amazon.wifilocker
+  com.amazon.wirelessmetrics.service
+  com.amznfuse.operatorredirection
+  com.android.carrierconfig
+  com.mediatek.atci.service
+== state file ==
+com.amazon.shoptv.client
+com.amznfuse.operatorredirection
+com.amazon.hedwig
+com.amazon.tv.fw.metrics
+com.amazon.wirelessmetrics.service
+com.amazon.dp.logger
+com.amazon.logan
+com.amazon.ceviche
+com.amazon.connectivitydiag
+com.amazon.wifilocker
+com.amazon.ale
+com.amazon.katoch
+com.amazon.whisperjoin.wss.wifiprovisioner
+com.amazon.tmm.tutorial
+com.amazon.tv.releasenotes
+com.mediatek.atci.service
+com.android.carrierconfig
+com.amazon.client.metrics.api
+com.amazon.metrics.api
+com.amazon.kso.blackbird
+com.amazon.device.sale.service
+com.amazon.ods.kindleconnect
+com.amazon.uxnotification
+com.amazon.providers.contentsupport
+com.amazon.client.metrics
+com.amazon.device.metrics
+com.amazon.device.logmanager
+com.amazon.device.crashmanager
+== summary ==
+disabled: 24
+already: 0
+refused: 0
+unknown: 0
+== launcher sanity ==
+grant: rc=0
+a11y setting: 'com.gathin.tvhome/com.gathin.tvhome.HomeRedirectService'
+a11y enabled: '1'
+a11y dump:
+services:{Service[label=com.gathin.tvhome.HomeRedirectService, feedbackType[FEEDBACK_GENERIC], capabilities=0, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=0]}]
+Starting: Intent { cmp=com.gathin.tvhome/.MainActivity }
+Warning: Activity not started, its current task has been brought to the front
+focus: mFocusedApp=Token{a52b14b ActivityRecord{10a721a u0 com.gathin.tvhome/.MainActivity t196}}
+  mCurrentFocus=Window{e5f67b1 u0 com.gathin.tvhome/com.gathin.tvhome.MainActivity}
+  mFocusedApp=AppWindowToken{5e3ec41 token=Token{a52b14b ActivityRecord{10a721a u0 com.gathin.tvhome/.MainActivity t196}}}
+shot: logs/after_debloat_launcher.png 3253521
+== HOME key test ==
+focus after HOME: mCurrentFocus=Window{e5f67b1 u0 com.gathin.tvhome/com.gathin.tvhome.MainActivity}
+12-25 22:48:56.062 I/HomeRedirect(19380): home screen: opening launcher
+12-25 22:48:56.083 I/HomeRedirect(19380): home screen: opening launcher
+12-25 22:48:56.146 V/MouseModeService(  606): packageName=com.gathin.tvhome activityName= mouseModeEnabled=false
+12-25 22:48:56.153 D/AlexaFocusChannelSet( 1127): Target (com.gathin.tvhome) has not reported an active namespace
+12-25 22:48:56.153 W/AlexaFocusPackageManagerParser( 1127): Package (com.gathin.tvhome) has not declared permission (amazon.speech.permission.SEND_DATA_TO_ALEXA) for implicit focus
+12-25 22:48:56.153 D/AlexaFocusChannelSet( 1127): Target (com.gathin.tvhome) does not support any namespaces
+12-25 22:48:56.153 W/AlexaFocusVisualChannelSet( 1127): Package (com.gathin.tvhome) has not registered a namespace; attempting clear
+12-25 22:48:56.162 D/AppStateReporter:ApplicationStateReporter( 1127): application payload:{"foregroundApplication":{"id":"com.gathin.tvhome","metadata":{"categories":["OTHER"],"isVisible":true},"type":"android","version":"3"}}
+shot: logs/after_debloat_home.png 3253521
+== done

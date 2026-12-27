@@ -1,0 +1,210 @@
+From 5196de21aa3ba1ab601ff886c338400007cd704b Mon Sep 17 00:00:00 2001
+From: local <local@localhost>
+Date: Sat, 26 Dec 2026 14:39:31 -0500
+Subject: [PATCH] local: fix Home Screen app editor - replace dead
+ HOME_SETTINGS intent with in-launcher page
+
+---
+ .../main/java/com/altvos/DeviceSettings.java  | 17 ++++++-
+ app/src/main/java/com/altvos/Language.java    | 10 ++++
+ src/android.rs                                | 48 ++++++++++++++-----
+ src/android/settings.rs                       | 17 +++++++
+ 4 files changed, 78 insertions(+), 14 deletions(-)
+
+diff --git a/app/src/main/java/com/altvos/DeviceSettings.java b/app/src/main/java/com/altvos/DeviceSettings.java
+index b20c18f..0c39ea7 100644
+--- a/app/src/main/java/com/altvos/DeviceSettings.java
++++ b/app/src/main/java/com/altvos/DeviceSettings.java
+@@ -422,7 +422,8 @@ final class DeviceSettings {
+                 header(t("section.manage"));
+                 system(t("settings.all_apps"), Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS);
+                 system(t("settings.default_apps"), Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS);
+-                system(t("settings.home"), Settings.ACTION_HOME_SETTINGS);
++                // Fire OS 6 resolves ACTION_HOME_SETTINGS to a no-op compliance handler.
++                page(t("settings.home"), "home");
+                 system("altvOS", "app:" + host.getPackageName());
+                 LauncherActivity.AppEntry[] apps = host.installedApps();
+                 java.util.Arrays.sort(apps, (a,b) -> a.title.compareToIgnoreCase(b.title));
+@@ -431,6 +432,20 @@ final class DeviceSettings {
+                     if (app.info != null) add(app.title, "", "app:" + app.packageName);
+                 }
+                 break;
++            case "home":
++                header(t("section.manage"));
++                java.util.HashSet<String> hiddenPackages = new java.util.HashSet<>();
++                for (String line : host.order().split("\n")) {
++                    if (line.startsWith("!")) hiddenPackages.add(line.substring(1));
++                }
++                LauncherActivity.AppEntry[] homeApps = host.installedApps();
++                java.util.Arrays.sort(homeApps, (a,b) -> a.title.compareToIgnoreCase(b.title));
++                for (LauncherActivity.AppEntry app : homeApps) {
++                    boolean hidden = hiddenPackages.contains(app.packageName);
++                    add(app.title, t(hidden ? "settings.home_hidden" : "settings.home_shown"),
++                            "homeapp:" + app.packageName);
++                }
++                break;
+             case "network": network(); break;
+             case "storage": storage(); break;
+             case "system":
+diff --git a/app/src/main/java/com/altvos/Language.java b/app/src/main/java/com/altvos/Language.java
+index 83a5176..e26cb00 100644
+--- a/app/src/main/java/com/altvos/Language.java
++++ b/app/src/main/java/com/altvos/Language.java
+@@ -240,6 +240,8 @@ final class Language {
+         put(m, "settings.all_apps", "Все приложения Android");
+         put(m, "settings.default_apps", "Приложения по умолчанию");
+         put(m, "settings.home", "Домашний экран");
++        put(m, "settings.home_shown", "На экране");
++        put(m, "settings.home_hidden", "Скрыто");
+         put(m, "settings.home_override", "Перехват кнопки «Домой»");
+         put(m, "settings.home_override_service", "Нужна служба");
+         put(m, "settings.setup", "Мастер первоначальной настройки");
+@@ -587,6 +589,8 @@ final class Language {
+         put(m, "settings.all_apps", "All Android Apps");
+         put(m, "settings.default_apps", "Default Apps");
+         put(m, "settings.home", "Home Screen");
++        put(m, "settings.home_shown", "On Home Screen");
++        put(m, "settings.home_hidden", "Hidden");
+         put(m, "settings.home_override", "Override Home Button");
+         put(m, "settings.home_override_service", "Enable Service");
+         put(m, "settings.setup", "Setup Assistant");
+@@ -934,6 +938,8 @@ final class Language {
+         put(m, "settings.all_apps", "全部 Android 应用");
+         put(m, "settings.default_apps", "默认应用");
+         put(m, "settings.home", "主屏幕");
++        put(m, "settings.home_shown", "在主屏幕上");
++        put(m, "settings.home_hidden", "已隐藏");
+         put(m, "settings.home_override", "接管主页键");
+         put(m, "settings.home_override_service", "需要开启服务");
+         put(m, "settings.setup", "初始设置助理");
+@@ -1281,6 +1287,8 @@ final class Language {
+         put(m, "settings.all_apps", "全部 Android 應用程式");
+         put(m, "settings.default_apps", "預設應用程式");
+         put(m, "settings.home", "主畫面");
++        put(m, "settings.home_shown", "在主畫面上");
++        put(m, "settings.home_hidden", "已隱藏");
+         put(m, "settings.home_override", "接管主頁鍵");
+         put(m, "settings.home_override_service", "需要開啟服務");
+         put(m, "settings.setup", "初始設定輔助程式");
+@@ -1628,6 +1636,8 @@ final class Language {
+         put(m, "settings.all_apps", "كل تطبيقات Android");
+         put(m, "settings.default_apps", "التطبيقات الافتراضية");
+         put(m, "settings.home", "الشاشة الرئيسية");
++        put(m, "settings.home_shown", "على الشاشة الرئيسية");
++        put(m, "settings.home_hidden", "مخفي");
+         put(m, "settings.home_override", "تجاوز زر الشاشة الرئيسية");
+         put(m, "settings.home_override_service", "تفعيل الخدمة");
+         put(m, "settings.setup", "مساعد الإعداد");
+diff --git a/src/android.rs b/src/android.rs
+index a672210..ac2535c 100644
+--- a/src/android.rs
++++ b/src/android.rs
+@@ -719,42 +719,64 @@ impl State {
+         let Focus::App(index) = self.focus else {
+             return;
+         };
++        self.hide_at(ui, index);
++    }
++
++    // Hide one visible tile by its grid index; the settings editor calls this too.
++    fn hide_at(&mut self, ui: &Launcher, index: usize) -> bool {
+         if self.origin.is_some() {
+-            return;
++            return false;
+         }
+         let Some(hidden_index) = self.hidden.hide(&mut self.apps, index) else {
+-            return;
++            return false;
+         };
+         if self.save().is_err() {
+             self.hidden.restore(&mut self.apps, hidden_index);
+             ui.set_message(self.android.text("error.hide").into());
+-            return;
++            return false;
++        }
++        if let Focus::App(focused) = self.focus {
++            if focused > index {
++                self.focus = Focus::App(focused - 1);
++            } else if focused == index {
++                self.focus = if self.apps.is_empty() {
++                    Focus::Profile
++                } else {
++                    Focus::App(index.min(self.apps.len() - 1))
++                };
++            }
+         }
+-        self.focus = if self.apps.is_empty() {
+-            Focus::Profile
+-        } else {
+-            Focus::App(index.min(self.apps.len() - 1))
+-        };
+         self.rebuild(ui);
+         self.sync_focus(ui);
++        true
+     }
+ 
+     fn restore(&mut self, ui: &Launcher, index: usize) {
+-        let Some(slot) = self.hidden.restore(&mut self.apps, index) else {
+-            return;
+-        };
++        if self.restore_at(ui, index).is_some() {
++            ui.set_hidden_index(index.min(self.hidden.items().len().saturating_sub(1)) as i32);
++        }
++    }
++
++    // Restore one hidden package by its position in the hidden list.
++    fn restore_at(&mut self, ui: &Launcher, index: usize) -> Option<usize> {
++        let slot = self.hidden.restore(&mut self.apps, index)?;
+         if self.save().is_err() {
+             self.hidden.hide(&mut self.apps, slot);
+             ui.set_message(self.android.text("error.restore").into());
+-            return;
++            return None;
+         }
+         // Keep the same Dock selection while the list is open.
+         if slot <= self.selected {
+             self.selected = (self.selected + 1).min(COLUMNS - 1);
+         }
++        if let Focus::App(focused) = self.focus {
++            if focused >= slot {
++                self.focus = Focus::App(focused + 1);
++            }
++        }
+         self.rebuild(ui);
+-        ui.set_hidden_index(index.min(self.hidden.items().len().saturating_sub(1)) as i32);
+         self.sync_focus(ui);
++        Some(slot)
+     }
+ 
+     fn load_next(&mut self, ui: &Launcher) {
+diff --git a/src/android/settings.rs b/src/android/settings.rs
+index c2042fc..6beeeba 100644
+--- a/src/android/settings.rs
++++ b/src/android/settings.rs
+@@ -294,6 +294,23 @@ impl State {
+         if direction != 0 && !adjustable {
+             return;
+         }
++        if let Some(package) = row.action.as_str().strip_prefix("homeapp:") {
++            let visible_index = self.apps.iter().position(|a| a.package == package);
++            let hidden_index = self.hidden.items().position(|a| a.package == package);
++            let changed = if let Some(i) = visible_index {
++                self.hide_at(ui, i)
++            } else if let Some(i) = hidden_index {
++                self.restore_at(ui, i).is_some()
++            } else {
++                false
++            };
++            if changed {
++                self.show_page(ui, index);
++            } else if ui.get_message().is_empty() {
++                ui.set_message(self.android.text("error.unavailable").into());
++            }
++            return;
++        }
+         if row.action == "setup" {
+             self.settings.stack.clear();
+             self.settings.from_tile = false;
+-- 
+2.50.1 (Apple Git-155)
+

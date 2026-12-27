@@ -1,0 +1,28 @@
+priority=950 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+ActivityInfo:
+  name=com.amazon.tv.launcher.ui.HomeActivity_vNext
+  packageName=com.amazon.tv.launcher
+  labelRes=0x7f11027f nonLocalizedLabel=null icon=0x0 banner=0x0
+  enabled=false exported=true directBootAware=false
+  taskAffinity=null targetActivity=null persistableMode=PERSIST_ROOT_ONLY
+  launchMode=2 flags=0x3 theme=0x0
+  screenOrientation=0 configChanges=0x40000ffb softInputMode=0x0
+  lockTaskLaunchMode=LOCK_TASK_LAUNCH_MODE_DEFAULT
+  resizeMode=RESIZE_MODE_RESIZEABLE
+  ApplicationInfo:
+    name=com.amazon.tv.launcher.BuellerApplication
+    packageName=com.amazon.tv.launcher
+    labelRes=0x7f11004c nonLocalizedLabel=null icon=0x7f0801a0 banner=0x0
+    className=com.amazon.tv.launcher.BuellerApplication
+    processName=com.amazon.tv.launcher
+    taskAffinity=com.amazon.tv.launcher
+    uid=10109 flags=0x3 privateFlags=0x908 theme=0x7f1201ed
+    requiresSmallestWidthDp=0 compatibleWidthLimitDp=0 largestWidthLimitDp=0
+    sourceDir=/system/priv-app/com.amazon.tv.launcher/com.amazon.tv.launcher.apk
+    seinfo=accessnonamzadid:privapp
+    dataDir=/data/user/0/com.amazon.tv.launcher
+    deviceProtectedDataDir=/data/user_de/0/com.amazon.tv.launcher
+    credentialProtectedDataDir=/data/user/0/com.amazon.tv.launcher
+    enabled=true minSdkVersion=24 targetSdkVersion=28 versionCode=724601010
+    supportsRtl=true
+    fullBackupContent=true

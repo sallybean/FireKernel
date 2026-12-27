@@ -1,0 +1,219 @@
+From 30baf67321dcb1e27d86e0f42861bb50f5061759 Mon Sep 17 00:00:00 2001
+From: local <local@localhost>
+Date: Sat, 26 Dec 2026 13:44:21 -0500
+Subject: [PATCH 2/2] local: persistent dock glass on scroll, soft-wall frosted
+ backdrop, launcher settings entry
+
+---
+ .../main/java/com/altvos/DeviceSettings.java  | 15 ++++++++++---
+ src/android/glass/es2.rs                      | 21 ++++++++++++++++--
+ ui/dock-es2.frag                              | 15 ++++++++++---
+ ui/launcher.slint                             | 22 ++++++++++++++-----
+ 4 files changed, 60 insertions(+), 13 deletions(-)
+
+diff --git a/app/src/main/java/com/altvos/DeviceSettings.java b/app/src/main/java/com/altvos/DeviceSettings.java
+index 5121cf5..b20c18f 100644
+--- a/app/src/main/java/com/altvos/DeviceSettings.java
++++ b/app/src/main/java/com/altvos/DeviceSettings.java
+@@ -121,6 +121,14 @@ final class DeviceSettings {
+     static final boolean W2 = "W2".equalsIgnoreCase(Build.MODEL) && Build.VERSION.SDK_INT == 30;
+     private static final String TV = "com.android.tv.settings";
+     private static final String ANDROID = "com.android.settings";
++    private static final String LAUNCHER = "com.amazon.tv.launcher";
++
++    // Fire OS 6 trampolines Settings.ACTION_SETTINGS back to HOME, so open the
++    // launcher's own settings activity instead and keep the stock intent as fallback.
++    private Intent systemSettings() {
++        Intent main = new Intent().setClassName(LAUNCHER, LAUNCHER + ".ui.MainSettingsActivity");
++        return available(main) ? main : new Intent(Settings.ACTION_SETTINGS);
++    }
+ 
+     boolean available(Intent target) {
+         ResolveInfo result = host.getPackageManager().resolveActivity(target, PackageManager.MATCH_DEFAULT_ONLY);
+@@ -148,8 +156,9 @@ final class DeviceSettings {
+             return preferred(new Intent(action), ANDROID, TV);
+         if (action.equals("sleepSettings")) {
+             Intent sleep = new Intent().setClassName(TV, TV + ".device.display.daydream.DaydreamActivity");
+-            return available(sleep) ? sleep : new Intent(Settings.ACTION_SETTINGS);
++            return available(sleep) ? sleep : systemSettings();
+         }
++        if (action.equals("systemSettings")) return systemSettings();
+         if (action.equals("vendor")) return new Intent(Intent.ACTION_MAIN)
+                 .setClassName(VENDOR, VENDOR + ".MainSettings");
+         if (action.equals("write")) return new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS,
+@@ -432,7 +441,7 @@ final class DeviceSettings {
+                 system(t("settings.developer"), Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS);
+                 system(t("settings.slimbox"), "vendor");
+                 info(t("settings.reset"), t("settings.reset_value"));
+-                system(t("settings.all_android"), Settings.ACTION_SETTINGS);
++                system(t("settings.all_android"), "systemSettings");
+                 break;
+             case "updates":
+                 add(t("settings.check_updates"), "altvOS", "update");
+@@ -446,7 +455,7 @@ final class DeviceSettings {
+         rows.clear();
+         try { populate(page); }
+         catch (RuntimeException unavailable) {
+-            add(t("settings.android_settings"), "", Settings.ACTION_SETTINGS);
++            add(t("settings.android_settings"), "", "systemSettings");
+         }
+         return rows.toArray(new Row[0]);
+     }
+diff --git a/src/android/glass/es2.rs b/src/android/glass/es2.rs
+index 5ac90fa..b3cbef5 100644
+--- a/src/android/glass/es2.rs
++++ b/src/android/glass/es2.rs
+@@ -52,9 +52,11 @@ impl Dock {
+                         .ok_or_else(|| format!("Missing Dock uniform {name}"))
+                 };
+                 let artwork = loc(lens, "artwork")?;
++                let softened = loc(lens, "softened")?;
+                 let previous = gl.get_parameter_program(glow::CURRENT_PROGRAM);
+                 gl.use_program(Some(lens));
+                 gl.uniform_1_i32(Some(&artwork), 1);
++                gl.uniform_1_i32(Some(&softened), 2);
+                 gl.use_program(previous);
+                 let triangle = make_triangle(gl)?;
+                 buffer = Some(triangle);
+@@ -122,7 +124,7 @@ impl Dock {
+             return Ok(());
+         }
+         let gl = &wall.gl;
+-        render_pass::<2>(gl, self.triangle, self.target, || {
++        render_pass::<3>(gl, self.triangle, self.target, || {
+             self.draw(wall, scene, focus)
+         })?;
+         unsafe {
+@@ -159,6 +161,16 @@ impl Dock {
+             }
+             gl.viewport(0, 0, WIDTH, HEIGHT);
+             gl.use_program(Some(self.lens));
++            gl.active_texture(glow::TEXTURE2);
++            gl.bind_texture(
++                glow::TEXTURE_2D,
++                if s.wall > 0 {
++                    wall.soft_texture
++                } else {
++                    None
++                }
++                .or(Some(self.art)),
++            );
+             gl.active_texture(glow::TEXTURE1);
+             gl.bind_texture(glow::TEXTURE_2D, Some(self.art));
+             gl.active_texture(glow::TEXTURE0);
+@@ -186,7 +198,12 @@ impl Dock {
+                 s.dimming,
+                 aspect,
+             );
+-            gl.uniform_4_f32(Some(&self.panel), s.width / x, focus, s.dimming, s.top);
++            let frost = if s.wall > 0 && wall.soft_texture.is_some() {
++                s.dimming
++            } else {
++                0.
++            };
++            gl.uniform_4_f32(Some(&self.panel), s.width / x, focus, frost, s.top);
+             gl.uniform_3_f32_slice(self.dim_color.as_ref(), &s.dim_color());
+             gl.draw_arrays(glow::TRIANGLES, 0, 3);
+         }
+diff --git a/ui/dock-es2.frag b/ui/dock-es2.frag
+index f101ba6..d506052 100644
+--- a/ui/dock-es2.frag
++++ b/ui/dock-es2.frag
+@@ -7,11 +7,12 @@ precision mediump float;
+ varying mediump vec2 uv;
+ uniform sampler2D wall;
+ uniform sampler2D artwork;
++uniform sampler2D softened; // 64x36 blur of the same wallpaper frame
+ uniform vec4 tint;
+ uniform vec3 lower;
+ uniform vec4 crop;
+ uniform vec4 layer; // expansion, wall brightness (-1 for gradient), dimming, aspect
+-uniform vec4 panel; // aspect ratio, glint, dimming, vertical position
++uniform vec4 panel; // aspect ratio, glint, frost amount, vertical position
+ uniform vec3 dimColor;
+ 
+ // Sample the scene at the refracted point, without an intermediate blur pass.
+@@ -20,12 +21,20 @@ vec3 scene(vec2 p) {
+     vec3 rgb;
+     if (layer.y >= 0.0) {
+         rgb = texture2D(wall, coord).rgb * layer.y;
++        if (panel.z > 0.0) {
++            // Scrolling the grid frosts the sheet: the sharp wallpaper dissolves
++            // into the blur layer while keeping its colour.
++            vec3 frosted = texture2D(softened, coord).rgb * layer.y;
++            rgb = mix(rgb, frosted, panel.z);
++        }
+     } else {
+         vec2 axis = vec2(0.6820 * layer.w, 0.73135);
+         rgb = mix(tint.rgb, lower, clamp(dot(axis,p)/(axis.x+axis.y),0.0,1.0));
+     }
+     if (tint.a > 0.0) rgb = mix(rgb, texture2D(artwork, coord).rgb, tint.a);
+-    return mix(rgb, dimColor, layer.z*(187./255.));
++    // A light glass wash over the blur, not an opaque veil. Kept in step with
++    // the backdrop tint in ui/launcher.slint (120/255).
++    return mix(rgb, dimColor, layer.z*(120./255.));
+ }
+ 
+ void main() {
+@@ -53,7 +62,7 @@ void main() {
+     color = color*0.935 + vec3(0.030,0.036,0.044);
+     if (d < 0.145) {
+         float dx = panel.y-uv.x;
+-        float focus = exp2(-86.0*dx*dx)*(1.0-panel.z);
++        float focus = exp2(-86.0*dx*dx);
+         vec2 light = normalize(vec2(dx+0.20,0.48+0.22*panel.w));
+         float facing = dot(normal,light);
+         float spec = facing*facing;
+diff --git a/ui/launcher.slint b/ui/launcher.slint
+index 2064ca6..c7fddcc 100644
+--- a/ui/launcher.slint
++++ b/ui/launcher.slint
+@@ -741,11 +741,14 @@ export component Launcher inherits Window {
+         width:root.width*root.expansion; height:root.height*root.expansion;
+         x:(root.width - self.width)/2;y:(root.height - self.height)/2;
+     }
+-    if !root.glass-ready && root.basic-soft-wall.width>0 && root.backdrop-soft>0: Image {
++    // ES 2 frosted acrylic: fading the grid softens the wallpaper instead of
++    // painting it out. The 64x36 blur layer sits over the crisp one and the
++    // glass wash below lifts it without flattening the colour field.
++    if !root.glass-ready && root.basic-soft-wall.width>0 && (root.backdrop-soft>0 || root.dimming>0): Image {
+         source:root.basic-soft-wall; image-fit:cover;
+         width:root.width*root.expansion; height:root.height*root.expansion;
+         x:(root.width - self.width)/2;y:(root.height - self.height)/2;
+-        opacity:root.backdrop-soft;
++        opacity:max(root.backdrop-soft, root.dimming);
+     }
+     if !root.glass-ready && root.basic-wall.width>0 && root.wall-dim>0: Rectangle {
+         background:black; opacity:root.wall-dim;
+@@ -841,8 +844,14 @@ export component Launcher inherits Window {
+             }
+         }
+     }
+-    if !root.glass-ready && root.dimming>0: Rectangle {
+-        background: root.light-theme ? #d4d7e0bb : #100e12bb;
++    if !root.glass-ready && root.basic-wall.width>0 && root.dimming>0: Rectangle {
++        // Matches glassTint in ui/dock-es2.frag so the lens sits on the wash.
++        background: root.light-theme ? #d4d7e078 : #100e1278;
++        opacity: root.dimming;
++    }
++    if !root.glass-ready && root.basic-wall.width>0 && root.dimming>0: Rectangle {
++        // Slow diagonal sheen: the acrylic reads as a sheet, not a flat fill.
++        background: @linear-gradient(152deg, #ffffff2b 0%, #ffffff00 44%, #0a0c120f 100%);
+         opacity: root.dimming;
+     }
+     Image {
+@@ -892,7 +901,10 @@ export component Launcher inherits Window {
+         selected: entry.slot == root.focused-index;
+         visible: !((self.launching || self.closing) && root.captured && !root.preparing-menu)
+             && self.y > -self.height*1.5 && self.y < root.height + self.height*0.2;
+-        if entry.slot==root.focused-index && (root.focused-row>0 || root.moving): Text {
++        // Only captioned tiles need a name under the grid; everything else
++        // already prints its title inside the tile. While moving, the caption
++        // becomes the D-pad hint instead.
++        if entry.slot==root.focused-index && (root.moving || (root.focused-row>0 && (entry.banner || entry.settings))): Text {
+             text: root.moving ? "↔  " + entry.title + "  ↕" : entry.title;
+             color: (root.focused-row>0 ? root.light-theme : root.light-home) ? #18191f : white;
+             horizontal-alignment:center;
+-- 
+2.50.1 (Apple Git-155)
+

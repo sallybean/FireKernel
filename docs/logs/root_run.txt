@@ -1,0 +1,69 @@
+starting root.sh tries=3
+root.sh rc=1 elapsed=190.5s
+--- root.sh stdout ---
+Using device <fire-tv-ip>:5555
+Attempt 1 of 3
+[+] init_task=c0b46370 ashmem_misc_fops=c0c00cd0 original=c0891e34
+[!] could not lower oom score; continuing unprotected
+[stamp] socket kind=1 fd=3 copy_depth=0x1c8 waiter_depth=0x18c delta=-60
+[heap] raised RLIMIT_NOFILE 1024->4096
+[heap] shaping mm_struct cache (576+162 objects)
+[leak] collision timings 637211 637019 636615 636384 ns
+Attempt 1 failed: the device went offline
+Attempt 2 of 3
+[+] init_task=c0b46370 ashmem_misc_fops=c0c00cd0 original=c0891e34
+[!] could not lower oom score; continuing unprotected
+[stamp] socket kind=1 fd=3 copy_depth=0x1c8 waiter_depth=0x18c delta=-60
+[heap] raised RLIMIT_NOFILE 1024->4096
+[heap] shaping mm_struct cache (576+162 objects)
+[leak] collision timings 646173 646115 646115 646076 ns
+[leak] child mm=d8f46380 slab_page=d8f46000 slot=380 index=2
+[heap] prepared 1659 AF_UNIX stream sockets; fake_lock=d8f46100 fake_fops=d8f46200
+[heap] all mm slabs freed; launching AF_UNIX reclaim
+[heap] sprayed 1659/1659 full-page AF_UNIX payloads
+[o] LOCK_PI(chain)
+[w] WAIT_REQUEUE_PI
+[m] CMP_REQUEUE_PI
+[m] returned errno=35 (want 35)
+[w] returned errno=110; stamping
+[stamp] copy armed delta=-60 covered=36 (full waiter image)
+[c] sched_setattr trigger tid=7358
+[c] sched_setattr ret=0 errno=0
+[write] reclaim socket=103
+[write] fops stage returned; opening /dev/ashmem
+[krw] arbitrary read + zero-write active; read=c01b8fd4
+[profile] runtime anchors verified: comm=swapper/0 next=ef630330 previous=d8e39130
+[root] pre-bound command socket fd=513
+[krw] walking task list head=c0b466a0 tail=d8e39130 want=ghostlock_root
+[krw] current task=d8e39c00 comm=ghostlock_root steps=3
+[root] real_cred=ec1f6680 cred=ec1f6680
+[krw] fault-write target=ec1f6685 payload=30 count=31
+[krw] fault-write target=ec1f66a5 payload=2 count=3
+[root] credential UID/GID fields and securebits zeroed
+[root] capabilities granted cap_effective=0000003fffffffff
+[root] uid=0 euid=0 gid=0
+[su] local su=/data/local/tmp/gl/su installed
+[ROOT] uid=0 daemon pid=7396 socket=@ghostlock_root
+[bind] shell pid=7398: netcat 127.0.0.1:9999, launcher-manager 127.0.0.1:9060
+[perm] status_page=eff91760 mem_map=ef9ba000 pfn_offset=00040000 read=1
+[perm] status base=edbbb000 kva=eebbb000 ok=1 uver=1 uenf=1 upol=0 udeny=1
+[krw] fault-write target=c0c5bbfd payload=2 count=3
+[perm] enforcing 1->0; status updated
+[su] mounted /system/xbin/su (bare su ready)
+Attempt 2 failed: the device went offline
+Attempt 3 of 3
+[+] init_task=c0b46370 ashmem_misc_fops=c0c00cd0 original=c0891e34
+[!] could not lower oom score; continuing unprotected
+[stamp] socket kind=1 fd=3 copy_depth=0x1c8 waiter_depth=0x18c delta=-60
+[heap] raised RLIMIT_NOFILE 1024->4096
+[heap] shaping mm_struct cache (576+162 objects)
+[leak] collision timings 648038 647884 647615 647403 ns
+Attempt 3 failed: the device went offline
+Failed after 3 attempts
+
+--- root.sh stderr ---
+
+pull /data/local/tmp/gl/run.log: rc=0 bytes=2768
+pull /data/local/tmp/post_root: rc=0 bytes=227556
+state device
+DONE

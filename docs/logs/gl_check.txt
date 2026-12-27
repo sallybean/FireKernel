@@ -1,0 +1,109 @@
+local bin 296316 md5 f0b898b1a3d3f059adf3507c9de6f734
+f0b898b1a3d3f059adf3507c9de6f734  /data/local/tmp/gl_check/ghostlock_root
+== identity
+ro.product.device=mantis
+ro.product.model=AFTMM
+ro.build.display.id=NS6711
+ro.build.version.incremental=0011644900484
+ro.build.fingerprint=Amazon/mantis/mantis:6.0/NS6711/5908N:user/amz-p,release-keys
+ro.boot.hardware=mt8695
+ro.boot.verifiedbootstate=green
+ro.boot.veritymode=eio
+ro.build.version.security_patch=2025-11-01
+sys.boot_completed=1
+== device tools
+base64 find gzip md5sum sh tar toybox
+tar probe: usage: tar -[cxtzhmvO] [-X FILE] [-T FILE] [-f TARFILE] [-C DIR]
+toolbox: -rwxr-xr-x 1 root shell 300740 2008-12-31 19:00 /system/bin/toybox
+== check-profile (read-only)
+profile=<built-in>
+target=mantis-NS6711.5908
+verification=derived-untested
+exploit_path=configfs-mm-reclaim-v1
+product=mantis
+model=AFTMM
+fingerprint=Amazon/mantis/mantis:6.0/NS6711/5908N:user/amz-p,release-keys
+incremental=0011644900484
+kernel=4.4.120+ armv7l
+CHECK_RC=0
+== HOME candidates
+priority=950 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+      name=com.amazon.tv.launcher.ui.HomeActivity_vNext
+      packageName=com.amazon.tv.launcher
+      enabled=false exported=true directBootAware=false
+        name=com.amazon.tv.launcher.BuellerApplication
+        packageName=com.amazon.tv.launcher
+        enabled=true minSdkVersion=24 targetSdkVersion=28 versionCode=724601010
+    priority=1 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+      name=com.amazon.firehomestarter.HomeStarterActivity
+      packageName=com.amazon.firehomestarter
+      enabled=true exported=true directBootAware=false
+        name=com.amazon.firehomestarter.FireHomeStarterApplication
+        packageName=com.amazon.firehomestarter
+        enabled=true minSdkVersion=17 targetSdkVersion=26 versionCode=2310
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+      name=com.altvos.LauncherActivity
+      packageName=com.altvos
+      enabled=true exported=true directBootAware=false
+        packageName=com.altvos
+        enabled=true minSdkVersion=25 targetSdkVersion=35 versionCode=6
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+      name=com.gathin.tvhome.MainActivity
+      packageName=com.gathin.tvhome
+      enabled=true exported=true directBootAware=false
+        packageName=com.gathin.tvhome
+        enabled=true minSdkVersion=25 targetSdkVersion=29 versionCode=3
+    priority=-1000 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+      name=com.amazon.tv.settings.v2.system.FallbackHome
+      packageName=com.amazon.tv.settings.v2
+      enabled=true exported=true directBootAware=true
+        name=com.amazon.tv.settings.v2.SettingsApplication
+        packageName=com.amazon.tv.settings.v2
+        enabled=true minSdkVersion=25 targetSdkVersion=25 versionCode=640978310
+== launcher HOME entries
+Action: "android.intent.action.MAIN"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.HOME"
+          Category: "fireos.intent.category.MAIN_HOME"
+          Category: "android.intent.category.LAUNCHER"
+          Category: "android.intent.category.MONKEY"
+          mPriority=950, mHasPartialTypes=false
+          AutoVerify=false
+        6910320 com.amazon.tv.launcher/.ui.MainSettingsActivity filter 5fc69ed
+== altvos entry
+fec4aaa com.altvos/.LauncherActivity filter 3729afd
+        fec4aaa com.altvos/.LauncherActivity filter fb343f2
+        d2a370d com.altvos/.LauncherActivity
+            com.altvos/.LauncherActivity
+    versionCode=6 minSdk=25 targetSdk=35
+    versionName=0.4.4
+    firstInstallTime=2026-12-25 23:20:51
+    lastUpdateTime=2026-12-26 12:32:28
+== current home
+priority=950 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+ActivityInfo:
+  name=com.amazon.tv.launcher.ui.HomeActivity_vNext
+  packageName=com.amazon.tv.launcher
+  labelRes=0x7f11027f nonLocalizedLabel=null icon=0x0 banner=0x0
+  enabled=false exported=true directBootAware=false
+  taskAffinity=null targetActivity=null persistableMode=PERSIST_ROOT_ONLY
+  launchMode=2 flags=0x3 theme=0x0
+  screenOrientation=0 configChanges=0x40000ffb softInputMode=0x0
+  lockTaskLaunchMode=LOCK_TASK_LAUNCH_MODE_DEFAULT
+  resizeMode=RESIZE_MODE_RESIZEABLE
+  ApplicationInfo:
+1
+1
+0
+null
+== disabled packages count
+41
+package:com.amazon.tv.forcedotaupdater.v2
+== OTA package states
+versionName=6.0.202507.0_6372810
+    User 0: ceDataInode=24767 installed=true hidden=false suspended=false stopped=false notLaunched=false enabled=0
+versionName=1.0.201165.0_1120210
+    User 0: ceDataInode=24890 installed=true hidden=false suspended=false stopped=false notLaunched=false enabled=0
+versionName=1.0.17.0_2310
+    User 0: ceDataInode=24659 installed=true hidden=false suspended=false stopped=false notLaunched=false enabled=0
+== ready

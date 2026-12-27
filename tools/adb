@@ -1,0 +1,7 @@
+#!/bin/sh
+# Wrapper that runs adb_shim.py with the workspace venv interpreter (tools/adb_shim.py's shebang is portable).
+HERE=$(cd "$(dirname "$0")" && pwd)
+if [ -x "$HERE/../.venv/bin/python" ]; then
+  exec "$HERE/../.venv/bin/python" "$HERE/adb_shim.py" "$@"
+fi
+exec python3 "$HERE/adb_shim.py" "$@"

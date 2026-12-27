@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.altvos/.LauncherActivity }
+Status: ok
+Activity: com.altvos/.LauncherActivity
+ThisTime: 519
+TotalTime: 519
+WaitTime: 561
+Complete

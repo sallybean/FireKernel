@@ -1,0 +1,55 @@
+== identity
+mantis
+AFTMM
+NS6711
+0011644900484
+2025-11-01
+25
+7.1.2
+
+== disabled package count
+44
+
+== HOME resolve
+priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+com.altvos/.LauncherActivity
+
+== launcher disabledComponents
+disabledComponents:
+        com.amazon.tv.launcher.ui.HomeActivity_vNext
+        com.amazon.firecard.deviceagent.session.PreBootReceiver
+
+== always-on VPN (secure)
+app=com.altvos.dnsshield lockdown=0
+
+== YouTube enabled
+User 0: ceDataInode=25037 installed=true hidden=false suspended=false stopped=false notLaunched=false enabled=1
+
+== altvOS package
+versionCode=7 minSdk=25 targetSdk=35
+    versionCode=7 minSdk=25 targetSdk=35
+
+== altvOS APK on device
+/data/app/com.altvos-1/base.apk
+3a5d09df2066bd6001da7b867e0277ce  /data/app/com.altvos-1/base.apk
+-rw-r--r-- 1 system system 28665256 2026-12-26 13:43 /data/app/com.altvos-1/base.apk
+
+== DNS Shield package
+versionName=1.0.0
+
+== VPN tun (connectivity)
+Active default network: 101
+  NetworkAgentInfo{ ni{[type: VPN[], state: CONNECTED/CONNECTED, reason: agentConnect, extra: (none), failover: false, available: true, roaming: false, metered: false]}  network{100}  nethandle{429513165534}  lp{{InterfaceName: tun0 LinkAddresses: [XXX]  Routes: [XXX] DnsAddresses: [XXX] Domains:  MTU: 0}}  nc{[ Transports: VPN Capabilities: NOT_RESTRICTED&TRUSTED&VALIDATED&FOREGROUND]}  Score{0}  everValidated{true}  lastValidated{true}  created{true} lingering{false} explicitlySelected{false} acceptUnvalidated{false} everCaptivePortalDetected{false} lastCaptivePortalDetected{false} }
+100 - SSID="null"
+
+== DNS block probe (doubleclick.net -> 127.0.0.1)
+PING doubleclick.net (127.0.0.1) 56(84) bytes of data.
+64 bytes from localhost (127.0.0.1): icmp_seq=1 ttl=64 time=0.211 ms
+
+== Control probe (google.com resolves)
+PING google.com (142.250.73.110) 56(84) bytes of data.
+64 bytes from pnseaa-an-in-f14.1e100.net (142.250.73.110): icmp_seq=1 ttl=115 time=89.7 ms
+
+== su after reboot
+/system/bin/sh: /system/xbin/su: not found
+

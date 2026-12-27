@@ -1,0 +1,37 @@
+== wake
+== uptime
+12:07:38 up 11:05,  0 users,  load average: 5.45, 4.41, 3.74
+== wifi
+Active default network: 100
+  NetworkAgentInfo{ ni{[type: WIFI[], state: CONNECTED/CONNECTED, reason: (unspecified), extra: XXX, failover: false, available: true, roaming: false, metered: false]}  network{100}  nethandle{429513165534}  lp{{InterfaceName: wlan0 LinkAddresses: [XXX]  Routes: [XXX] DnsAddresses: [XXX] Domains: <isp-domain> MTU: 0 TcpBufferSizes: 524288,1048576,2097152,262144,524288,1048576}}  nc{[ Transports: WIFI Capabilities: NOT_METERED&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED&FOREGROUND LinkUpBandwidth>=1048576Kbps LinkDnBandwidth>=1048576Kbps SignalStrength: -46]}  Score{60}  everValidated{true}  lastValidated{true}  created{true} lingering{false} explicitlySelected{false} acceptUnvalidated{false} everCaptivePortalDetected{false} lastCaptivePortalDetected{false} }
+    1 NetworkAgentInfo [WIFI () - 100] CONNECTED/CONNECTED
+== ip
+inet <fire-tv-ip>/24 brd <fire-tv-ip>5 scope global wlan0
+== disabled count
+41 disabled
+== crash / anr scan (since boot)
+12-26 12:02:00.144 E/AndroidRuntime(17841): 	at android.view.Choreographer.doCallbacks(Choreographer.java:689)
+12-26 12:02:00.144 E/AndroidRuntime(17841): 	at android.view.Choreographer.doFrame(Choreographer.java:623)
+12-26 12:02:00.144 E/AndroidRuntime(17841): 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:864)
+12-26 12:02:00.144 E/AndroidRuntime(17841): 	at android.os.Handler.handleCallback(Handler.java:751)
+12-26 12:02:00.144 E/AndroidRuntime(17841): 	at android.os.Handler.dispatchMessage(Handler.java:95)
+12-26 12:02:00.144 E/AndroidRuntime(17841): 	at android.os.Looper.loop(Looper.java:154)
+12-26 12:02:00.144 E/AndroidRuntime(17841): 	at android.app.ActivityThread.main(ActivityThread.java:6202)
+12-26 12:02:00.144 E/AndroidRuntime(17841): 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 12:02:00.144 E/AndroidRuntime(17841): 	at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:911)
+12-26 12:02:00.144 E/AndroidRuntime(17841): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:801)
+== recent fatals
+12-26 09:16:42.273 E/AndroidRuntime( 7154): FATAL EXCEPTION: main
+12-26 11:56:34.219 E/AndroidRuntime(31336): FATAL EXCEPTION: main
+12-26 12:02:00.144 E/AndroidRuntime(17841): FATAL EXCEPTION: main
+== focus
+mCurrentFocus=Window{234c6a0 u0 com.amazon.tv.launcher/com.amazon.tv.launcher.ui.HomeActivity_vNext}
+== a11y
+null
+
+== amazon home pkg / launcher
+User 0: ceDataInode=24873 installed=true hidden=false suspended=false stopped=false notLaunched=false enabled=0
+== HOME test
+mCurrentFocus=Window{234c6a0 u0 com.amazon.tv.launcher/com.amazon.tv.launcher.ui.HomeActivity_vNext}
+
+shot saved 1552975

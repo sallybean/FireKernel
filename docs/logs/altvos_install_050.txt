@@ -1,0 +1,81 @@
+local <repo>/refs/altvOS/app/build/outputs/apk/debug/altvOS-armeabi-v7a-0.5.0-debug.apk 14867696 md5 d24529c684fe30e8eded81a0e3524191
+== cleanup old temp
+== pushing 303 parts
+  part 1/303
+  part 11/303
+  part 21/303
+  part 31/303
+  part 41/303
+  part 51/303
+  part 61/303
+  part 71/303
+  part 81/303
+  part 91/303
+  part 101/303
+  part 111/303
+  part 121/303
+  part 131/303
+  part 141/303
+  part 151/303
+  part 161/303
+  part 171/303
+  part 181/303
+  part 191/303
+  part 201/303
+  part 211/303
+  part 221/303
+  part 231/303
+  part 241/303
+  part 251/303
+  part 261/303
+  part 271/303
+  part 281/303
+  part 291/303
+  part 301/303
+  part 303/303
+== assemble
+d24529c684fe30e8eded81a0e3524191  /data/local/tmp/altvos.apk
+14867696
+== free space /data
+Filesystem                                            1K-blocks    Used Available Use% Mounted on
+/dev/block/platform/soc/11230000.mmc/by-name/userdata   5534816 2016264   3502168  37% /data
+== install -r
+Success
+== package state
+codePath=/data/app/com.altvos-2
+    primaryCpuAbi=armeabi-v7a
+    versionCode=7 minSdk=25 targetSdk=35
+    versionName=0.5.0
+    firstInstallTime=2026-12-25 23:20:51
+    lastUpdateTime=2026-12-26 12:48:45
+native libs: 
+== start launcher
+Starting: Intent { cmp=com.altvos/.LauncherActivity }
+Status: ok
+Activity: com.altvos/.LauncherActivity
+ThisTime: 551
+TotalTime: 551
+WaitTime: 592
+Complete
+focus: mFocusedApp=Token{5f58c08 ActivityRecord{fab3dab u0 com.altvos/.LauncherActivity t224}}
+  mCurrentFocus=Window{f7f5349 u0 com.altvos/com.altvos.LauncherActivity}
+  mFocusedApp=AppWindowToken{8df55c6 token=Token{5f58c08 ActivityRecord{fab3dab u0 com.altvos/.LauncherActivity t224}}}
+proc: u0_a168   6808  292   1146824 128648          0 00000000 S com.altvos
+logcat:
+
+pulled altvos_050_launcher.png 2402069
+== second probe after 10s (stability)
+focus: mFocusedApp=Token{5f58c08 ActivityRecord{fab3dab u0 com.altvos/.LauncherActivity t224}}
+  mCurrentFocus=Window{f7f5349 u0 com.altvos/com.altvos.LauncherActivity}
+  mFocusedApp=AppWindowToken{8df55c6 token=Token{5f58c08 ActivityRecord{fab3dab u0 com.altvos/.LauncherActivity t224}}}
+proc: u0_a168   6808  292   1146824 126880          0 00000000 S com.altvos
+logcat tail:
+
+crashes: 
+pulled altvos_050_10s.png 2401963
+== HOME key test (expect gathin redirect to take over)
+focus after HOME: mFocusedApp=Token{42d41ba ActivityRecord{91252e5 u0 com.amazon.tv.launcher/.ui.HomeActivity_vNext t221}}
+  mCurrentFocus=Window{95ded27 u0 com.amazon.tv.launcher/com.amazon.tv.launcher.ui.HomeActivity_vNext}
+  mFocusedApp=AppWindowToken{fa9efc8 token=Token{42d41ba ActivityRecord{91252e5 u0 com.amazon.tv.launcher/.ui.HomeActivity_vNext t221}}}
+a11y setting: 'null'
+pulled altvos_050_after_home.png 2003891

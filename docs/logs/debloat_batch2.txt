@@ -1,0 +1,122 @@
+== wake
+disabled before: 28
+== STREAMING ==
+  [disabled] com.amazon.avod  Package com.amazon.avod new state: disabled-user
+  [disabled] com.amazon.firetv.youtube  Package com.amazon.firetv.youtube new state: disabled-user
+  [disabled] com.amazon.bueller.music  Package com.amazon.bueller.music new state: disabled-user
+  [disabled] com.amazon.bueller.photos  Package com.amazon.bueller.photos new state: disabled-user
+  [disabled] com.amazon.aria  Package com.amazon.aria new state: disabled-user
+  [disabled] com.amazon.avls.experience  Package com.amazon.avls.experience new state: disabled-user
+  [disabled] com.aot.filelinked  Package com.aot.filelinked new state: disabled-user
+  [disabled] com.esaba.downloader  Package com.esaba.downloader new state: disabled-user
+== VOICE ==
+  [disabled] com.amazon.alexa.externalmediaplayer.fireos  Package com.amazon.alexa.externalmediaplayer.fireos new state: disabled-user
+  [disabled] com.amazon.avl.ftv  Package com.amazon.avl.ftv new state: disabled-user
+  [absent  ] com.amazon.alexashopping  not installed
+== UPDATE ==
+  [refused ] com.amazon.device.software.ota  Error: java.lang.SecurityException: Cannot disable a protected package: com.amazon.device.software.ota
+  [refused ] com.amazon.device.software.ota.override  Error: java.lang.SecurityException: Cannot disable a protected package: com.amazon.device.software.ota.override
+  [refused ] com.amazon.device.rdmapplication  Error: java.lang.SecurityException: Cannot disable a protected package: com.amazon.device.rdmapplication
+  [disabled] com.amazon.tv.forcedotaupdater.v2  Package com.amazon.tv.forcedotaupdater.v2 new state: disabled-user
+  [disabled] com.amazon.tv.easyupgrade  Package com.amazon.tv.easyupgrade new state: disabled-user
+  [disabled] com.amazon.dcp  Package com.amazon.dcp new state: disabled-user
+  [disabled] com.amazon.device.bluetoothdfu  Package com.amazon.device.bluetoothdfu new state: disabled-user
+== disabled now (42) ==
+  com.amazon.ale
+  com.amazon.alexa.externalmediaplayer.fireos
+  com.amazon.aria
+  com.amazon.avl.ftv
+  com.amazon.avls.experience
+  com.amazon.avod
+  com.amazon.bueller.music
+  com.amazon.bueller.photos
+  com.amazon.ceviche
+  com.amazon.client.metrics
+  com.amazon.client.metrics.api
+  com.amazon.connectivitydiag
+  com.amazon.dcp
+  com.amazon.device.bluetoothdfu
+  com.amazon.device.crashmanager
+  com.amazon.device.logmanager
+  com.amazon.device.metrics
+  com.amazon.device.sale.service
+  com.amazon.dp.logger
+  com.amazon.firetv.youtube
+  com.amazon.hedwig
+  com.amazon.katoch
+  com.amazon.kso.blackbird
+  com.amazon.logan
+  com.amazon.metrics.api
+  com.amazon.ods.kindleconnect
+  com.amazon.providers.contentsupport
+  com.amazon.shoptv.client
+  com.amazon.tmm.tutorial
+  com.amazon.tv.easyupgrade
+  com.amazon.tv.forcedotaupdater.v2
+  com.amazon.tv.fw.metrics
+  com.amazon.tv.releasenotes
+  com.amazon.uxnotification
+  com.amazon.whisperjoin.wss.wifiprovisioner
+  com.amazon.wifilocker
+  com.amazon.wirelessmetrics.service
+  com.amznfuse.operatorredirection
+  com.android.carrierconfig
+  com.aot.filelinked
+  com.esaba.downloader
+  com.mediatek.atci.service
+== state file (42 pkgs) ==
+com.amazon.shoptv.client
+com.amznfuse.operatorredirection
+com.amazon.hedwig
+com.amazon.tv.fw.metrics
+com.amazon.wirelessmetrics.service
+com.amazon.dp.logger
+com.amazon.logan
+com.amazon.ceviche
+com.amazon.connectivitydiag
+com.amazon.wifilocker
+com.amazon.ale
+com.amazon.katoch
+com.amazon.whisperjoin.wss.wifiprovisioner
+com.amazon.tmm.tutorial
+com.amazon.tv.releasenotes
+com.mediatek.atci.service
+com.android.carrierconfig
+com.amazon.client.metrics.api
+com.amazon.metrics.api
+com.amazon.kso.blackbird
+com.amazon.device.sale.service
+com.amazon.ods.kindleconnect
+com.amazon.uxnotification
+com.amazon.providers.contentsupport
+com.amazon.client.metrics
+com.amazon.device.metrics
+com.amazon.device.logmanager
+com.amazon.device.crashmanager
+com.amazon.avod
+com.amazon.firetv.youtube
+com.amazon.bueller.music
+com.amazon.bueller.photos
+com.amazon.aria
+com.amazon.avls.experience
+com.aot.filelinked
+com.esaba.downloader
+com.amazon.alexa.externalmediaplayer.fireos
+com.amazon.avl.ftv
+com.amazon.tv.forcedotaupdater.v2
+com.amazon.tv.easyupgrade
+com.amazon.dcp
+com.amazon.device.bluetoothdfu
+== summary ==
+disabled: 14  ['com.amazon.avod', 'com.amazon.firetv.youtube', 'com.amazon.bueller.music', 'com.amazon.bueller.photos', 'com.amazon.aria', 'com.amazon.avls.experience', 'com.aot.filelinked', 'com.esaba.downloader', 'com.amazon.alexa.externalmediaplayer.fireos', 'com.amazon.avl.ftv', 'com.amazon.tv.forcedotaupdater.v2', 'com.amazon.tv.easyupgrade', 'com.amazon.dcp', 'com.amazon.device.bluetoothdfu']
+already: 0  []
+absent: 1  ['com.amazon.alexashopping']
+refused: 3  ['com.amazon.device.software.ota', 'com.amazon.device.software.ota.override', 'com.amazon.device.rdmapplication']
+unknown: 0  []
+== post checks ==
+wifi: inet <fire-tv-ip>/24 brd <fire-tv-ip>5 scope global wlan0
+default net: Active default network: 100
+focus: mCurrentFocus=Window{234c6a0 u0 com.amazon.tv.launcher/com.amazon.tv.launcher.ui.HomeActivity_vNext}
+a11y: 'null\n0'
+pulled after_debloat_batch2.png 1507272
+== done

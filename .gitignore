@@ -1,0 +1,40 @@
+# Local Python environment
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Third-party source checkouts and build toolchains (fetched separately, see README)
+refs/
+fire-tv-cleanup/
+tools/gradle-8.11.1/
+tools/gradle-8.11.1-bin.zip
+tools/ninja/
+tools/ninja-mac.zip
+tools/gradle_dl.rc
+tools/__pycache__/
+
+# Run logs (kept locally; curated logs live in docs/logs/, screenshots in docs/screenshots/)
+/logs/
+/launchd/
+/downloads/
+
+# Raw device backup snapshot (contains serial, SSID and settings)
+backup/*
+!backup/disabled_by_me.txt
+
+# App build intermediates (the signed APK is kept)
+apps/dnsshield/build/*
+!apps/dnsshield/build/dns-shield.apk
+
+# Ad-hoc auth / probe artifacts
+adbauth.*
+auth_status.log
+authorized_*.ok
+netcheck.out
+netcheck.stdout
+netcheck.stderr
+
+# Agent skill tooling (npx skills add)
+.agents/
+skills-lock.json
